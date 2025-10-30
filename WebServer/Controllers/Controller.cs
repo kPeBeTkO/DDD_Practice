@@ -1,64 +1,61 @@
 using Microsoft.AspNetCore.Mvc;
-using WebServer.Models;
+using WebServer.Domain.Models;
+using WebServer.Domain.Repositories;
 
 namespace WebServer.Controllers;
 
 [Route("[controller]")]
 public class Controller : ControllerBase
 {
+    private readonly AppointmentService _appointmentService;
+    public Controller(AppointmentService appointmentService)
+    {
+        _appointmentService = appointmentService;
+    }
+    
+    //Ручка для проверки работы сервера
     [HttpGet("/", Name = "HelloWorld")]
     public ActionResult HelloWorld()
     {
         return Ok("Hello World");
     }
 
+    /// <summary>
+    /// Получение всех доступных докторов
+    /// </summary>
     [HttpGet("/doctors")]
     public ActionResult<List<Doctor>> GetAllDoctors()
     {
-        return new List<Doctor>()
-        {
-            new Doctor()
-            {
-                Id = 1,
-                Name = "Елена Малышева",
-                Specialty = "Терапевт"
-            },
-            new Doctor()
-            {
-                Id = 1,
-                Name = "Ангела Зиглер",
-                Specialty = "ЛОР"
-            },
-            new Doctor()
-            {
-                Id = 1,
-                Name = "Доктор Попов",
-                Specialty = "Проктолог"
-            }
-        };
+        return _appointmentService.GetAll().ToList();
     }
 
+    /// <summary>
+    /// Создание записи к доктору {doctorId}
+    /// </summary>
     [HttpPost("/doctor/{doctorId}/appointment")]
     public ActionResult<Appointment> CreateAppointment([FromRoute] int doctorId, 
-        [FromBody] AppointmentCreateDto appointment)
+        [FromBody] AppointmentCreateDto appointmentDto)
     {
-        return new Appointment()
-        {
-            DoctorId = doctorId,
-            Date = appointment.Date,
-            Reason = appointment.Reason
-        };
+        var appointment = _appointmentService.AddAppointment(doctorId, appointmentDto.Date, appointmentDto.Reason);
+        return appointment;
     }
 
+    /// <summary>
+    /// Получение всех записей для доктора {doctorId}
+    /// </summary>
     [HttpGet("/doctor/{doctorId}/appointments")]
     public ActionResult<List<Appointment>> ListDoctorAppointments([FromRoute] int doctorId)
     {
-        throw new NotImplementedException();
+        return _appointmentService.GetDoctorAppointments(doctorId).ToList();
     }
     
-    [HttpPost("/doctor/{doctorId}/appointment/{appointmentId}/cancel")]
-    public ActionResult CancelApointment([FromRoute] int doctorId,  [FromRoute] int appointmentId)
+    /// <summary>
+    /// Отмена записи {appointmentId}
+    /// </summary>
+    [HttpPost("/appointments/{appointmentId}/cancel")]
+    public ActionResult CancelAppointment([FromRoute] int appointmentId)
     {
-        throw new NotImplementedException();
+        _appointmentService.RemoveAppointment(appointmentId);
+        return Ok();
     }
 }

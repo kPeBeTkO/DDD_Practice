@@ -1,4 +1,6 @@
-namespace WebServer.Models;
+using WebServer.Infra;
+
+namespace WebServer.Domain.Models;
 
 public class AppointmentCreateDto
 {
@@ -6,9 +8,8 @@ public class AppointmentCreateDto
     public string Reason { get; set; }
 }
 
-public class Appointment
+public class Appointment : Entry
 {
-    public int Id { get; set; }
     public DateTime Date { get; set; }
     public string Reason { get; set; }
     public int DoctorId { get; set; }
